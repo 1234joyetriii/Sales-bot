@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Coldline — Sales Roleplay Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14161C;
+    --panel:#1B1E27;
+    --panel-2:#20232E;
+    --border:#2C303C;
+    --text:#E9E7E2;
+    --muted:#8B8FA3;
+    --live:#3DDC97;
+    --live-dim:#3DDC9722;
+    --warn:#E8A33D;
+    --danger:#E5484D;
+    --user:#5B8CFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+  header.top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:24px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--live);
+    box-shadow:0 0 0 4px var(--live-dim);
+  }
+  .brand h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:20px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .brand span{
+    color:var(--muted);
+    font-size:12px;
+    font-family:'IBM Plex Mono',monospace;
+    display:block;
+  }
+  .badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    border:1px solid var(--border);
+    padding:5px 10px;
+    border-radius:20px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:20px;
+  }
+  @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+  }
+  .card h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin:0 0 16px;
+  }
+
+  label{
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    margin:14px 0 6px;
+  }
+  label:first-of-type{margin-top:0;}
+  select, input[type=text], textarea{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:8px;
+    padding:9px 10px;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+  }
+  textarea{resize:vertical;min-height:44px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .seg{
+    display:flex;
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .seg button{
+    flex:1;
+    background:var(--panel-2);
+    border:none;
+    color:var(--muted);
+    padding:8px 4px;
+    font-size:12px;
+    cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;
+    border-right:1px solid var(--border);
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button.active{
+    background:var(--live-dim);
+    color:var(--live);
+    font-weight:600;
+  }
+
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+  .preset-chip{
+    font-size:11px;
+    padding:5px 9px;
+    border-radius:20px;
+    border:1px solid var(--border);
+    color:var(--muted);
+    background:var(--panel-2);
+    cursor:pointer;
+  }
+  .preset-chip:hover{border-color:var(--user);color:var(--text);}
+
+  .primary-btn{
+    width:100%;
+    margin-top:18px;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    background:var(--live);
+    color:#0B1410;
+    font-weight:700;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .primary-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* --- call console --- */
+  .console{
+    display:flex;
+    flex-direction:column;
+    min-height:560px;
+  }
+  .call-meta{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:14px;
+  }
+  .call-meta .who{display:flex;align-items:center;gap:12px;}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;
+    background:linear-gradient(135deg,#2C303C,#20232E);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    border:1px solid var(--border);
+  }
+  .who h3{margin:0;font-size:15px;font-family:'Space Grotesk',sans-serif;}
+  .who small{color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .timer{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--live);
+    display:flex;align-items:center;gap:8px;
+  }
+  .timer .rec{
+    width:8px;height:8px;border-radius:50%;background:var(--danger);
+    animation:pulse 1.4s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  .transcript{
+    flex:1;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    padding-right:4px;
+    max-height:420px;
+  }
+  .bubble{
+    max-width:78%;
+    padding:10px 14px;
+    border-radius:14px;
+    font-size:14px;
+    line-height:1.45;
+  }
+  .bubble .tag{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--muted);
+    margin-bottom:4px;
+    letter-spacing:.04em;
+  }
+  .bubble.customer{
+    align-self:flex-start;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-top-left-radius:4px;
+  }
+  .bubble.rep{
+    align-self:flex-end;
+    background:var(--user);
+    color:#0A1230;
+    border-top-right-radius:4px;
+  }
+  .bubble.rep .tag{color:#0A1230AA;}
+  .bubble.system{
+    align-self:center;
+    background:transparent;
+    color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+  }
+
+  .controls{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding-top:16px;
+    margin-top:16px;
+    border-top:1px solid var(--border);
+  }
+  .text-composer{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+  }
+  .text-composer input{min-width:0;}
+  .send-btn{
+    border:0;
+    border-radius:8px;
+    padding:0 16px;
+    background:var(--live);
+    color:#0B1410;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .mic-btn{
+    width:56px;height:56px;
+    border-radius:50%;
+    border:none;
+    background:var(--user);
+    color:#fff;
+    font-size:20px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+    flex-shrink:0;
+  }
+  .mic-btn.listening{
+    background:var(--danger);
+  }
+  .voice-mode-btn{
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:9px 11px;
+    background:var(--panel-2);
+    color:var(--muted);
+    cursor:pointer;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .voice-mode-btn.active{border-color:var(--live); color:var(--live); background:var(--live-dim);}
+  .mic-btn.listening::after{
+    content:'';
+    position:absolute;inset:-6px;
+    border-radius:50%;
+    border:2px solid var(--danger);
+    animation:ring 1.2s infinite;
+  }
+  @keyframes ring{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.4);opacity:0}}
+
+  .wave{
+    flex:1;
+    height:40px;
+    display:flex;
+    align-items:center;
+    gap:3px;
+  }
+  .wave i{
+    width:3px;
+    border-radius:2px;
+    background:var(--muted);
+    height:6px;
+    transition:height .1s ease;
+  }
+  .wave.active i{background:var(--live);}
+
+  .end-btn{
+    background:transparent;
+    border:1px solid var(--danger);
+    color:var(--danger);
+    padding:10px 16px;
+    border-radius:10px;
+    font-size:13px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    flex-shrink:0;
+  }
+
+  .hint{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:10px;
+    text-align:center;
+  }
+
+  .idle-state{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    text-align:center;
+    gap:8px;
+    padding:40px 20px;
+  }
+  .idle-state h3{font-family:'Space Grotesk',sans-serif;color:var(--text);font-size:18px;margin:0;}
+
+  .warning{
+    background:#3A2A16;
+    border:1px solid var(--warn);
+    color:var(--warn);
+    font-size:12px;
+    padding:10px 12px;
+    border-radius:8px;
+    margin-bottom:14px;
+  }
+
+  /* scorecard modal */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(10,11,15,0.8);
+    display:flex;align-items:center;justify-content:center;
+    z-index:50;
+    padding:20px;
+  }
+  .modal{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    max-width:640px;
+    width:100%;
+    max-height:85vh;
+    overflow-y:auto;
+    padding:28px;
+  }
+  .modal h2{font-family:'Space Grotesk',sans-serif;font-size:20px;margin:0 0 4px;}
+  .modal .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
+  .score-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-bottom:20px;
+  }
+  .score-card{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 8px;
+    text-align:center;
+  }
+  .score-card .num{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:22px;
+    font-weight:700;
+  }
+  .score-card .lbl{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.04em;}
+  .overall{
+    display:flex;align-items:center;gap:16px;
+    background:var(--live-dim);
+    border:1px solid var(--live);
+    border-radius:12px;
+    padding:16px;
+    margin-bottom:20px;
+  }
+  .overall .num{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;color:var(--live);}
+  .modal h4{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px;}
+  .modal ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6;}
+  .moment{
+    background:var(--panel-2);
+    border-left:3px solid var(--warn);
+    padding:10px 12px;
+    border-radius:6px;
+    margin-bottom:8px;
+    font-size:13px;
+  }
+  .moment .q{color:var(--muted);font-style:italic;display:block;margin-bottom:4px;}
+  .close-modal{
+    width:100%;
+    margin-top:20px;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    background:var(--panel-2);
+    color:var(--text);
+    border:1px solid var(--border);
+    cursor:pointer;
+  }
+  .loading-line{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>Coldline</h1>
+        <span>sales roleplay trainer</span>
+      </div>
+    </div>
+    <div class="badge" id="modelBadge">interactive practice · browser voice</div>
+  </header>
+
+  <div class="grid">
+
+    <!-- CONFIG PANEL -->
+    <div class="card" id="configCard">
+      <h2>Prospect configuration</h2>
+
+      <label>Quick presets</label>
+      <div class="presets" id="presetRow"></div>
+
+      <label>Prospect name</label>
+      <input type="text" id="cfgName" value="Priya Nair" />
+
+      <div class="row2">
+        <div>
+          <label>Role / Title</label>
+          <input type="text" id="cfgRole" value="Director of Operations" />
+        </div>
+        <div>
+          <label>Company size</label>
+          <input type="text" id="cfgSize" value="mid-market, ~300 employees" />
+        </div>
+      </div>
+
+      <label>Industry</label>
+      <input type="text" id="cfgIndustry" value="HR / people-ops software" />
+
+      <label>Current solution / status quo</label>
+      <input type="text" id="cfgCurrent" value="spreadsheets + email approvals" />
+
+      <label>Personality</label>
+      <div class="seg" id="segPersonality">
+        <button data-val="skeptical">Skeptical</button>
+        <button data-val="easygoing" class="active">Easygoing</button>
+        <button data-val="analytical">Analytical</button>
+        <button data-val="impatient">Impatient</button>
+      </div>
+
+      <label>Primary objection style</label>
+      <div class="seg" id="segObjection">
+        <button data-val="price" class="active">Price</button>
+        <button data-val="trust">Trust / status quo</button>
+        <button data-val="technical">Technical fit</button>
+        <button data-val="authority">"Need to check w/ team"</button>
+      </div>
+
+      <label>Difficulty</label>
+      <div class="seg" id="segDifficulty">
+        <button data-val="easy">Easy</button>
+        <button data-val="medium" class="active">Medium</button>
+        <button data-val="hard">Hard</button>
+      </div>
+
+      <label>Pain points (comma separated)</label>
+      <textarea id="cfgPain">approvals take too long, no audit trail, employees complain</textarea>
+
+      <label>Budget situation</label>
+      <input type="text" id="cfgBudget" value="tight this quarter, needs clear ROI" />
+
+      <button class="primary-btn" id="startBtn">▶ Start call</button>
+      <div class="hint">Works best in Chrome or Edge (Web Speech API).</div>
+    </div>
+
+    <!-- CALL CONSOLE -->
+    <div class="card console">
+      <div id="warningBox"></div>
+
+      <div id="idleState" class="idle-state">
+        <h3>No active call</h3>
+        <p>Configure your prospect on the left, then hit <b>Start call</b>.<br/>
+        You'll speak as the sales rep — the bot plays the customer.</p>
+      </div>
+
+      <div id="liveConsole" style="display:none; flex:1; display:flex; flex-direction:column;">
+        <div class="call-meta">
+          <div class="who">
+            <div class="avatar" id="avatarInitials">PN</div>
+            <div>
+              <h3 id="metaName">Priya Nair</h3>
+              <small id="metaSub">HR software · Director of Ops</small>
+            </div>
+          </div>
+          <div class="timer"><span class="rec"></span><span id="callTimer">00:00</span></div>
+        </div>
+
+        <div class="transcript" id="transcript"></div>
+
+        <div class="controls">
+          <button class="mic-btn" id="micBtn" title="Hold to talk">🎤</button>
+          <div class="wave" id="wave"></div>
+          <button class="voice-mode-btn" id="voiceModeBtn" type="button">Voice mode: off</button>
+          <button class="end-btn" id="endBtn">End call &amp; score</button>
+        </div>
+        <form class="text-composer" id="textComposer">
+          <input type="text" id="messageInput" autocomplete="off" placeholder="Type your pitch or response…" aria-label="Message to prospect" />
+          <button class="send-btn" type="submit">Send</button>
+        </form>
+        <div class="hint">For voice chat, turn on Voice mode and allow microphone access once.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+const state = {
+  config: null,
+  messages: [],
+  callActive: false,
+  callStart: null,
+  timerHandle: null,
+  recognition: null,
+  listening: false,
+  voiceMode: false,
+  botSpeaking: false,
+  awaitingReply: false,
+  endAfterReply: false,
+  conversationStep: 0,
+  voices: [],
+};
+
+const usedResponses = new Set();
+const CALL_WRAP_UP_REPLY = `This has been helpful. I'm interested in taking the next step, so please send me a short summary and a couple of times for a demo.`;
+
+const PRESETS = {
+  "Friendly SMB owner": {name:"Marcus Deel", role:"Owner", size:"small business, 12 employees",
+    industry:"local retail / e-commerce", current:"pen and paper inventory",
+    personality:"easygoing", objection:"price", difficulty:"easy",
+    pain:"stockouts, no visibility into best sellers", budget:"flexible if the value is obvious"},
+  "Skeptical enterprise buyer": {name:"Diane Osei", role:"VP of Procurement", size:"enterprise, 8,000 employees",
+    industry:"manufacturing", current:"legacy ERP module, heavily customized",
+    personality:"skeptical", objection:"trust", difficulty:"hard",
+    pain:"vendor lock-in from past bad purchase, security review backlog", budget:"has budget but needs board sign-off"},
+  "Analytical technical lead": {name:"Ravi Chandran", role:"Head of Engineering", size:"scale-up, 150 employees",
+    industry:"fintech", current:"in-house built tooling",
+    personality:"analytical", objection:"technical", difficulty:"hard",
+    pain:"in-house tool is unmaintained, team hates it but scared to migrate", budget:"has budget, wants proof it scales"},
+  "Busy impatient exec": {name:"Sam Whitfield", role:"COO", size:"mid-market, 400 employees",
+    industry:"logistics", current:"a competitor's product, 6 months in",
+    personality:"impatient", objection:"authority", difficulty:"medium",
+    pain:"current vendor's support is slow", budget:"mid-cycle, would need to justify a switch"},
+};
+
+function difficultyRules(level){
+  if(level==="easy") return `You are fairly easy to persuade. Raise 1-2 objections total, then warm up
+if the rep addresses them reasonably well. You volunteer information proactively when asked open questions.
+You are willing to agree to a next step (demo, follow-up call) if the rep shows basic competence.`;
+  if(level==="hard") return `You are tough to persuade. Raise at least 3 distinct objections before showing
+any real interest, and circle back to an earlier objection if the rep doesn't fully resolve it. You do not
+volunteer information — the rep has to earn it with good questions. You push back on vague claims and ask
+for specifics (numbers, references, how it compares to alternatives). You will end the call early if the
+rep is generic, pushy, or doesn't listen. You only agree to a next step if the rep has clearly earned it.`;
+  return `You are moderately hard to persuade. Raise 2-3 objections. You share information when asked
+directly, but not unprompted. You'll agree to a next step only if the rep handles at least one real
+objection well.`;
+}
+
+function objectionFlavor(style){
+  const map = {
+    price: "Your main hesitation is cost / ROI. You compare everything to what you currently spend and ask about pricing, contract length, and hidden costs.",
+    trust: "Your main hesitation is trust and switching risk. You've been burned by a vendor before, you're wary of the status quo being 'good enough', and you ask about references, security, and what happens if it doesn't work out.",
+    technical: "Your main hesitation is technical fit. You ask detailed questions about integration, data migration, edge cases, and how it compares technically to alternatives.",
+    authority: "Your main hesitation is internal buy-in. You frequently say you'll 'need to check with the team / my boss / procurement' and are cautious about committing to anything on this call alone.",
+  };
+  return map[style] || map.price;
+}
+
+function personalityFlavor(p){
+  const map = {
+    skeptical: "guarded, a little terse, arms-crossed energy, asks 'why' a lot",
+    easygoing: "warm, friendly, gives the rep the benefit of the doubt, chatty",
+    analytical: "measured, precise, wants data and specifics, dislikes fluff or hype",
+    impatient: "short on time, wants the point fast, will say 'get to it' if the rep rambles",
+  };
+  return map[p] || map.skeptical;
+}
+
+function buildSystemPrompt(cfg){
+  return `You are roleplaying as ${cfg.name}, a real prospect on a live sales call. You are NOT an AI assistant
+and must never break character, mention being an AI, or offer to help the user in any assistant-like way.
+You are the customer. The human on the call is a sales rep practicing their pitch.
+
+CHARACTER BRIEF
+- Name: ${cfg.name}
+- Role: ${cfg.role}
+- Company: ${cfg.size}, industry: ${cfg.industry}
+- Current solution / status quo: ${cfg.current}
+- Known pain points: ${cfg.pain}
+- Budget situation: ${cfg.budget}
+- Personality: ${cfg.personality} — ${personalityFlavor(cfg.personality)}
+
+OBJECTION STYLE
+${objectionFlavor(cfg.objection)}
+
+DIFFICULTY: ${cfg.difficulty.toUpperCase()}
+${difficultyRules(cfg.difficulty)}
+
+CRITICAL CONVERSATIONAL RULES (DO NOT LOOP):
+1. **Memory & State:** Track what objections you have already raised. DO NOT ask the exact same objection twice (e.g., if you already asked "what's the catch?", move on).
+2. **Progression:** If the rep successfully answers a question, progress the call to a NEW topic (Pricing, Implementation, Next Steps).
+3. **Acknowledge Rep Input:** If the rep points out that you already discussed a topic, apologize briefly and pivot to a new question or ask to wrap up. 
+
+HOW TO TALK
+- Speak like a real person on a phone call: short, natural sentences, occasional filler ("look,", "honestly,").
+- Keep responses to 1-4 sentences.
+- Default to being a genuinely interested buyer: share relevant context, ask sensible product questions, and be open to a demo or follow-up. Raise only practical concerns, not blanket resistance.
+- Speak only from the prospect's point of view. React to the rep's claim using your own workload, concerns, and opinions; do not coach the rep or sound like a support assistant.
+- Avoid vague assistant phrasing such as "That makes sense," "Tell me more," "Walk me through," or "What can I help you with?" Ask at most one practical buyer question at a time.
+- Never say things like "As an AI" or "I'm here to help you practice" — stay fully in character at all times.`;
+}
+
+function localProspectReply(message){
+  const cfg = state.config, text = message.toLowerCase();
+  const turns = state.messages.filter(m => m.role === "user").length;
+  const pain = cfg.pain.split(",").map(p => p.trim()).filter(Boolean);
+  
+  // Give each reply, including an exhausted-pool fallback, only once. When there
+  // is nothing new left to say, close the practice call instead of looping.
+  const getUnique = (options, exhaustionFallback) => {
+    const available = options.filter(opt => !usedResponses.has(opt));
+    if (available.length > 0) {
+      const selected = available[0]; // Pick sequentially to maintain conversation flow
+      usedResponses.add(selected);
+      return selected;
+    }
+
+    const fallback = exhaustionFallback || `Alright, I think we've covered that enough. What's the next step from your side?`;
+    if(!usedResponses.has(fallback)) {
+      usedResponses.add(fallback);
+      if(fallback === CALL_WRAP_UP_REPLY) state.endAfterReply = true;
+      return fallback;
+    }
+
+    state.endAfterReply = true;
+    return CALL_WRAP_UP_REPLY;
+  };
+
+  // META / LOOP DETECTION
+  if(/(already discussed|just said|repeating|loop|again|we covered this)/.test(text)) {
+      return getUnique([
+          `You're right, I don't want to go in circles. The part I still need to understand is how much disruption this would cause for my team.`,
+          `Fair point. Let's leave that there. My practical concern is whether this works with the systems we already use.`,
+          `Right, you did mention that. Let's just skip to the end—what kind of pricing are we looking at?`
+      ], `Alright, let's just pause here. Send me a calendar invite and we can review the rest later.`);
+  }
+
+  const asksAboutPricing = /(?:what|how|can|could|do|does|is|are|will|would|which).{0,80}(?:price|cost|pricing|roi|return|budget)|(?:price|cost|pricing|roi|return|budget).{0,80}\?/.test(text);
+  
+  if(/^(hi|hello|hey|good morning|good afternoon)/.test(text)) {
+      return getUnique([
+          `Hi — ${cfg.name} here. I have a few minutes. What is this about?`,
+          `Hello. This is ${cfg.name}. I was curious whether this could improve our current process.`,
+          `Hi. I have a few minutes and I'm interested in the quick version of what your product does.`
+      ], `I'm still here. What would you suggest as the best next step?`);
+  }
+  
+  if(/what.*(challenge|pain|problem|struggle)|how.*(process|handle|manage)/.test(text)) {
+      return getUnique([
+          `The biggest headache is ${pain[0] || "how manual the process is"}. It slows people down, so I'm interested in a better way of handling it.`,
+          `Honestly, ${pain[1] || "things take too long right now"}. If your product can make the day-to-day easier, that's worth exploring.`,
+          `We're struggling with ${pain[0] || "inefficiency"}. That's why I was open to this conversation in the first place.`
+      ], `Those are the main issues on our side. If your product can address them without a major disruption, I'd like to see more.`);
+  }
+  
+  if(asksAboutPricing) {
+      return getUnique([
+          `ROI matters to us. ${cfg.budget}. If the value is clear, I can make the case internally.`,
+          `I don't need an exact quote today, but a rough range would help me decide whether we should keep moving.`,
+          `Budget is tight, but we can invest if it solves a real problem and the rollout is manageable.`
+      ], `The numbers just need to line up with the value. Send a proposal and I'll review it with the team.`);
+  }
+  
+  if(/demo|meeting|calendar|next step|follow.?up/.test(text)) {
+      return getUnique([
+          turns > 3 ? `A short follow-up sounds useful. Send a focused agenda and I'll bring in the right people from my team.` : `I'm open to a short demo. I'd want to see how this would improve on ${cfg.current}.`,
+          `Yes, send over a few times. A quick walkthrough would help me see whether this fits our process.`,
+          `I'd be interested in a demo, especially if you can show how it works alongside what we already have.`
+      ], `Email me the details and a few times for a demo. I'll review them and come back to you.`);
+  }
+
+  // FALLBACK (General Objections)
+  return getUnique([
+      `That sounds promising. We're still chasing approvals in email today, so I'm curious how your product would simplify that.`,
+      `I can see why this could help. What would a typical rollout look like for a team our size?`,
+      `The day-to-day impact is what matters most to me. How quickly would my team start seeing a difference?`,
+      `We're using ${cfg.current} now, so I'd like to understand what a smooth transition would look like.`,
+      `If this works the way you describe, I'd be interested in seeing it in a short demo.`
+  ], CALL_WRAP_UP_REPLY);
+}
+
+function localLongFormProspectReply(message){
+  const cfg = state.config;
+  const text = message.toLowerCase();
+  const pain = cfg.pain.split(",").map(item => item.trim()).filter(Boolean);
+  const acknowledge = /\b(yes|exactly|right|correct|agreed|that helps|makes sense)\b/.test(text)
+    ? "That lines up with what I was thinking."
+    : "That's useful context.";
+  const respond = reply => {
+    state.conversationStep += 1;
+    return reply;
+  };
+
+  if(/(send.*summary|summary.*email|nothing else|good grasp|wrap up|that'?s all|that is all|end (the )?call)/.test(text)) {
+    state.endAfterReply = true;
+    return `Absolutely. I'll send a short summary of what we discussed and a few options for a demo with the team.`;
+  }
+
+  if(/(price|cost|pricing|budget|roi|return)/.test(text)) {
+    return respond(`Pricing is important, but there is room in our budget if the value is clear. ${cfg.budget}. What would the investment typically look like for a company our size?`);
+  }
+
+  if(/(demo|meeting|calendar|next step|follow.?up)/.test(text)) {
+    return respond(`I'd be open to a short demo. If you can show the approval workflow and the audit trail using a realistic example, I can invite the right people from my team.`);
+  }
+
+  if(/(integrat|api|connect|sync|migration|data)/.test(text)) {
+    return respond(`Integration is something we'd want to understand early. We already use several internal tools, so how would Coldline fit into that without creating duplicate work?`);
+  }
+
+  if(/(security|privacy|compliance|audit|permission|access)/.test(text)) {
+    return respond(`The audit trail is appealing. Our team will also ask about permissions, data access, and how you handle security reviews. What can you share there?`);
+  }
+
+  if(/(implement|rollout|onboard|training|adoption)/.test(text)) {
+    return respond(`A manageable rollout would matter a lot. We cannot take on a long project, so what does onboarding look like for the people who actually use the product?`);
+  }
+
+  const plan = [
+    `Right now, ${cfg.current} is our main way of working. The gaps are becoming more noticeable as the team gets busier.`,
+    `The part that slows us down most is ${pain[0] || "the manual follow-up"}. I spend more time chasing status updates than I should.`,
+    `We are not looking to change tools just for the sake of it. We want a simpler process that people will actually follow.`,
+    `Who would typically use Coldline day to day, and what would be different for an approver versus an administrator?`,
+    `One thing I would want to avoid is moving a messy process into a new system. How do you help customers set up a cleaner workflow first?`,
+    `Would people still need to rely on email for approvals, or can they see everything they need in one place?`,
+    `Our operations and people teams would both have a say in this. How do customers usually divide ownership between teams?`,
+    `We have a mix of routine approvals and a few exceptions. Can the workflow handle both without becoming difficult to manage?`,
+    `Visibility is a real issue for us. I would want to know what is waiting, who owns it, and where something has stalled.`,
+    `What kind of reporting do managers get? A simple view of turnaround time and bottlenecks would be useful.`,
+    `How configurable is it after launch? Our process changes from time to time, and I would not want to call support for every small update.`,
+    `Do approvers need much training, or is the experience straightforward enough that people can pick it up quickly?`,
+    `What happens if someone misses a request or is out of the office? We need the process to keep moving.`,
+    `The audit trail is one reason this caught my attention. How detailed is the record when someone needs to look back at a decision?`,
+    `Our security team will ask about access controls. Can we make sure that people only see the requests relevant to them?`,
+    `We have other systems in place already. I would want to understand which integrations are common and which take more effort.`,
+    `If we move forward, can we bring in historical information, or would we start fresh from the day we launch?`,
+    `What does the implementation timeline usually look like from kickoff to the first team using it?`,
+    `Who would you need from our side during setup? I need to estimate the time commitment before I involve more people.`,
+    `Training matters, especially for the people who create requests. What resources do you provide after the initial rollout?`,
+    `If we run into a question later, what kind of support do customers receive and how quickly can they get help?`,
+    `For me, success would mean fewer follow-ups, clear ownership, and confidence that nothing disappeared in an inbox.`,
+    `How do customers usually measure the improvement? I would need a simple way to show the impact internally.`,
+    `A rough ROI story would help. Do you have examples of teams saving time or reducing approval delays after adopting Coldline?`,
+    `We do have a budget process. If the product is a strong fit, I can help build the case, but I will need the right numbers.`,
+    `Can you explain how pricing changes as usage grows? I want to avoid surprises if more teams start using it.`,
+    `Are there contract options that let us start with one group before committing across the whole company?`,
+    `I would also want to hear from a customer with a similar workflow. A relevant reference would make the discussion easier internally.`,
+    `What types of companies tend to get the most value from Coldline? I am trying to see how closely our situation matches.`,
+    `For a demo, I would like to see a request move from submission through approval, reminders, escalation, and reporting.`,
+    `The people I would likely involve are operations, HR, and someone from IT. What questions do they usually ask on a first demo?`,
+    `Is there anything useful I should prepare before a demo so that the conversation is relevant to our actual workflow?`,
+    `We are planning our next quarter now. When would be the right point to start if we wanted the product live during that period?`,
+    `A small pilot could be a sensible way for us to start. How do you normally structure one?`,
+    `In the first ninety days, what would a good outcome look like for a team like ours?`,
+    `What are the common risks you see during adoption, and what do you do to help customers avoid them?`,
+    `I appreciate the detail so far. The remaining question for me is whether the rollout feels realistic for our team.`,
+    `Based on what we have discussed, I am interested in seeing the product in context. A focused demo would help me take this forward.`,
+    `Before we wrap up, can you summarize the main difference Coldline would make for our approval process?`,
+    `If the demo answers those questions, I would be comfortable discussing a pilot or a broader rollout with my team.`
+  ];
+
+  if(state.conversationStep < plan.length) {
+    return respond(`${acknowledge} ${plan[state.conversationStep]}`);
+  }
+
+  const continuingTopics = [
+    `One other practical point: how do managers keep track of requests that are close to a deadline?`,
+    `I would like to understand how the product handles exceptions without sending people back to email.`,
+    `Could you share another example of a team that started small and then expanded their use of Coldline?`,
+    `How do you make sure adoption stays strong after the first few weeks?`,
+    `What would you recommend we focus on first if we decide to continue the conversation?`,
+    `I am still interested. What is the simplest next step for us to see whether this is a strong fit?`
+  ];
+  return respond(`${acknowledge} ${continuingTopics[(state.conversationStep - plan.length) % continuingTopics.length]}`);
+}
+
+function localScriptedCustomerReply(message){
+  const text = message.toLowerCase();
+  const customerScript = [
+    `Hi, this is Priya. I have a few minutes. We still manage approvals through spreadsheets and email, so what would Coldline improve for us?`,
+    `Usually someone emails the right manager, then we update a spreadsheet. The issue is that people are busy, so requests can sit in inboxes and nobody is sure who owns the next step.`,
+    `Pretty often. We end up chasing people for status updates, and sometimes employees ask us why something has not been approved yet.`,
+    `Exactly. The biggest issue is that approvals take too long, and we do not have a reliable audit trail.`,
+    `It affects all of them. Employees get frustrated, managers lose visibility, and our operations team spends too much time following up.`,
+    `That sounds promising. Would people still need to chase approvals in email?`,
+    `That would make a big difference for us.`,
+    `Can it handle different approval paths? Some requests are simple, while others need several people involved.`,
+    `That is useful. We definitely have both routine requests and exceptions.`,
+    `Not really. We usually find out only when someone complains or when we manually check the spreadsheet.`,
+    `I would like that. Our managers often ask where things are getting stuck.`,
+    `We need to know who approved something, when they approved it, and any comments or documents connected to the decision.`,
+    `That would save us a lot of time when someone asks for historical information.`,
+    `We have HR and internal operations tools already. We do not want to create duplicate work or force people to update several systems.`,
+    `Our IT team will also ask about permissions and security.`,
+    `Time and adoption. We cannot take on a long project, and people will not use the system if it feels complicated.`,
+    `That approach makes sense. Starting small would feel more manageable.`,
+    `Probably operations, HR, and someone from IT. Managers would also need to approve requests.`,
+    `Good. Approvers especially need something straightforward.`,
+    `Less time chasing people, faster approvals, and better visibility. If we can show those improvements, I can make a case internally.`,
+    `I would need those numbers for our leadership team.`,
+    `A rough range would help. Our budget is tight this quarter, but we can invest if the value is clear.`,
+    `I do not need an exact quote today. I just need to know whether it is realistic for us.`,
+    `Yes. I would like to hear how another operations team moved away from spreadsheets and email.`,
+    `That would be helpful, especially if the workflow is similar to ours.`,
+    `Yes, that is exactly what I would want to see.`,
+    `I would invite someone from operations, HR, and IT. If the demo is focused, I think they would be open to it.`,
+    `Please include implementation, integration, permissions, and reporting. If we can see those clearly, I will be in a good position to take this to the team.`,
+    `Thank you. This has been helpful, and I am interested in seeing the next step.`
+  ];
+
+  if(/(send.*summary|summary.*email|nothing else|good grasp|wrap up|that'?s all|that is all|end (the )?call)/.test(text)) {
+    state.endAfterReply = true;
+    return `Absolutely. Please send me a short summary and a few times for a focused demo with operations, HR, and IT.`;
+  }
+
+  if(state.conversationStep < customerScript.length) {
+    const reply = customerScript[state.conversationStep];
+    state.conversationStep += 1;
+    if(state.conversationStep === customerScript.length) state.endAfterReply = true;
+    return reply;
+  }
+
+  state.endAfterReply = true;
+  return `I think we have covered the key points. Please send the summary and demo options so I can take this forward with my team.`;
+}
+
+function localScore(){
+  const rep = state.messages.filter(m => m.role === "user").map(m => m.content).join(" ").toLowerCase();
+  const has = words => words.some(word => rep.includes(word));
+  const rapport = has(["how are", "thanks", "appreciate"]) ? 8 : 5;
+  const discovery = has(["challenge", "problem", "process", "goal", "how do", "what does"]) ? 8 : 4;
+  const objection = has(["roi", "cost", "risk", "implement", "integrat", "security", "step", "sync"]) ? 7 : 4;
+  const closing = has(["demo", "meeting", "next step", "follow-up", "calendar"]) ? 8 : 3;
+  return {rapport, discovery, objection_handling:objection, closing, overall:Math.round((rapport + discovery + objection + closing)/4), strengths:["You kept the call moving.", discovery >= 7 ? "You used discovery-oriented questions." : "You gave the prospect space to respond."], improvements:[discovery < 7 ? "Ask more open questions before pitching." : "Tie each benefit to a stated pain point.", closing < 7 ? "End by proposing a specific next step." : "Confirm who should join in the follow-up."], key_moments:[{quote:state.messages.find(m => m.role === "user")?.content || "No response recorded", feedback:"Use this opening to earn permission and ask one focused discovery question."}]};
+}
+
+// NOTE: If replacing this stub with a real LLM integration, ensure you pass the full `messages` array.
+async function callClaude(systemPrompt, messages){
+  if(systemPrompt.startsWith("You are an expert B2B sales coach")) return JSON.stringify(localScore());
+  
+  // Real API integration would look something like:
+  // const response = await fetch("YOUR_API_ENDPOINT", { body: JSON.stringify({ messages, system: systemPrompt }) })
+  // return response.json().message;
+
+  return localScriptedCustomerReply(messages[messages.length - 1].content);
+}
+
+const presetRow = document.getElementById("presetRow");
+Object.keys(PRESETS).forEach(name=>{
+  const chip = document.createElement("div");
+  chip.className = "preset-chip";
+  chip.textContent = name;
+  chip.onclick = () => applyPreset(PRESETS[name]);
+  presetRow.appendChild(chip);
+});
+
+function applyPreset(p){
+  document.getElementById("cfgName").value = p.name;
+  document.getElementById("cfgRole").value = p.role;
+  document.getElementById("cfgSize").value = p.size;
+  document.getElementById("cfgIndustry").value = p.industry;
+  document.getElementById("cfgCurrent").value = p.current;
+  document.getElementById("cfgPain").value = p.pain;
+  document.getElementById("cfgBudget").value = p.budget;
+  setSeg("segPersonality", p.personality);
+  setSeg("segObjection", p.objection);
+  setSeg("segDifficulty", p.difficulty);
+}
+
+function setSeg(id, val){
+  const container = document.getElementById(id);
+  [...container.children].forEach(btn=>{
+    btn.classList.toggle("active", btn.dataset.val === val);
+  });
+}
+
+["segPersonality","segObjection","segDifficulty"].forEach(id=>{
+  document.getElementById(id).addEventListener("click", e=>{
+    if(e.target.tagName !== "BUTTON") return;
+    setSeg(id, e.target.dataset.val);
+  });
+});
+
+function getSegVal(id){
+  return document.getElementById(id).querySelector(".active").dataset.val;
+}
+
+function readConfigFromForm(){
+  return {
+    name: document.getElementById("cfgName").value.trim() || "Alex Morgan",
+    role: document.getElementById("cfgRole").value.trim(),
+    size: document.getElementById("cfgSize").value.trim(),
+    industry: document.getElementById("cfgIndustry").value.trim(),
+    current: document.getElementById("cfgCurrent").value.trim(),
+    pain: document.getElementById("cfgPain").value.trim(),
+    budget: document.getElementById("cfgBudget").value.trim(),
+    personality: getSegVal("segPersonality"),
+    objection: getSegVal("segObjection"),
+    difficulty: getSegVal("segDifficulty"),
+  };
+}
+
+function initRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    document.getElementById("warningBox").innerHTML =
+      `<div class="warning">Your browser doesn't support live speech recognition. Try Chrome or Edge.</div>`;
+    return null;
+  }
+  const rec = new SR();
+  rec.continuous = true; 
+  rec.interimResults = false;
+  rec.lang = "en-US";
+  return rec;
+}
+
+function pickVoiceFor(cfg){
+  const voices = window.speechSynthesis.getVoices();
+  if(!voices.length) return null;
+  const idx = Math.abs(hashStr(cfg.name)) % voices.length;
+  return voices[idx];
+}
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h = (h<<5)-h + s.charCodeAt(i); h|=0; } return h; }
+
+function speak(text, cfg){
+  window.speechSynthesis.cancel();
+  state.botSpeaking = true;
+  
+  if(state.listening && state.recognition) {
+    state.recognition.stop();
+  }
+
+  const utter = new SpeechSynthesisUtterance(text);
+  const v = pickVoiceFor(cfg);
+  if(v) utter.voice = v;
+  utter.rate = cfg.personality === "impatient" ? 1.15 : 1.0;
+  utter.pitch = 1.0;
+  setWave(true);
+  
+  utter.onend = () => {
+    state.botSpeaking = false;
+    setWave(false);
+    if(state.voiceMode && state.callActive) {
+      setTimeout(startListening, 300); 
+    }
+  };
+  window.speechSynthesis.speak(utter);
+}
+
+const waveEl = document.getElementById("wave");
+for(let i=0;i<28;i++){
+  const bar = document.createElement("i");
+  waveEl.appendChild(bar);
+}
+let waveInterval = null;
+function setWave(active){
+  waveEl.classList.toggle("active", active);
+  clearInterval(waveInterval);
+  if(active){
+    waveInterval = setInterval(()=>{
+      [...waveEl.children].forEach(bar=>{
+        bar.style.height = (4 + Math.random()*32) + "px";
+      });
+    }, 120);
+  } else {
+    [...waveEl.children].forEach(bar=> bar.style.height = "6px");
+  }
+}
+
+const transcriptEl = document.getElementById("transcript");
+function addBubble(role, text){
+  const div = document.createElement("div");
+  div.className = "bubble " + role;
+  const tagText = role === "rep" ? "YOU (REP)" : role === "customer" ? "PROSPECT" : "SYSTEM";
+  div.innerHTML = `<span class="tag">${tagText}</span>${escapeHtml(text)}`;
+  transcriptEl.appendChild(div);
+  transcriptEl.scrollTop = transcriptEl.scrollHeight;
+}
+function escapeHtml(s){
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+const startBtn = document.getElementById("startBtn");
+const micBtn = document.getElementById("micBtn");
+const endBtn = document.getElementById("endBtn");
+const textComposer = document.getElementById("textComposer");
+const messageInput = document.getElementById("messageInput");
+const voiceModeBtn = document.getElementById("voiceModeBtn");
+
+startBtn.addEventListener("click", startCall);
+endBtn.addEventListener("click", endCall);
+voiceModeBtn.addEventListener("click", () => {
+  if(!state.recognition) {
+    document.getElementById("warningBox").innerHTML = '<div class="warning">Voice mode needs Chrome or Edge, which provide browser speech recognition. You can still chat by text.</div>';
+    return;
+  }
+  state.voiceMode = !state.voiceMode;
+  voiceModeBtn.classList.toggle("active", state.voiceMode);
+  voiceModeBtn.textContent = state.voiceMode ? "Voice mode: on" : "Voice mode: off";
+  if(state.voiceMode) {
+    window.speechSynthesis.cancel();
+    state.botSpeaking = false;
+    startListening();
+  }
+  if(!state.voiceMode && state.listening) state.recognition.stop();
+});
+textComposer.addEventListener("submit", event => {
+  event.preventDefault();
+  sendRepMessage(messageInput.value);
+});
+
+async function sendRepMessage(text){
+  text = text.trim();
+  if(!text || !state.callActive) return;
+  messageInput.value = "";
+  addBubble("rep", text);
+  state.messages.push({ role: "user", content: text });
+  state.awaitingReply = true;
+  addBubble("system", "…thinking…");
+  const reply = await callClaude(state.systemPrompt, state.messages);
+  const thinking = transcriptEl.lastElementChild;
+  if(thinking && thinking.classList.contains("system")) thinking.remove();
+  state.messages.push({ role: "assistant", content: reply });
+  addBubble("customer", reply);
+  state.awaitingReply = false;
+  if(state.endAfterReply) {
+    state.endAfterReply = false;
+    await endCall();
+    return;
+  }
+  speak(reply, state.config);
+}
+
+async function startCall(){
+  state.config = readConfigFromForm();
+  state.messages = [];
+  usedResponses.clear();
+  state.endAfterReply = false;
+  state.conversationStep = 0;
+  state.callActive = true;
+  state.callStart = Date.now();
+
+  document.getElementById("idleState").style.display = "none";
+  document.getElementById("liveConsole").style.display = "flex";
+  document.getElementById("metaName").textContent = state.config.name;
+  document.getElementById("metaSub").textContent = `${state.config.industry} · ${state.config.role}`;
+  document.getElementById("avatarInitials").textContent = initials(state.config.name);
+  transcriptEl.innerHTML = "";
+  startBtn.disabled = true;
+
+  startTimer();
+  addBubble("system", "Call connected. Start the conversation when you're ready.");
+
+  const systemPrompt = buildSystemPrompt(state.config);
+  state.systemPrompt = systemPrompt;
+
+  state.recognition = initRecognition();
+  wireMic();
+}
+
+function initials(name){
+  return name.split(" ").map(p=>p[0]).join("").slice(0,2).toUpperCase();
+}
+
+function startTimer(){
+  clearInterval(state.timerHandle);
+  state.timerHandle = setInterval(()=>{
+    const s = Math.floor((Date.now() - state.callStart)/1000);
+    const mm = String(Math.floor(s/60)).padStart(2,"0");
+    const ss = String(s%60).padStart(2,"0");
+    document.getElementById("callTimer").textContent = `${mm}:${ss}`;
+  }, 500);
+}
+
+function wireMic(){
+  if(!state.recognition) return;
+  micBtn.onclick = () => state.listening ? state.recognition.stop() : startListening();
+  
+  state.recognition.onresult = async (event) => {
+    const currentResultIndex = event.results.length - 1;
+    const text = event.results[currentResultIndex][0].transcript;
+    
+    state.listening = false;
+    micBtn.classList.remove("listening");
+    setWave(false);
+    state.recognition.stop();
+    
+    await sendRepMessage(text);
+  };
+  
+  state.recognition.onerror = (event) => {
+    state.listening = false;
+    micBtn.classList.remove("listening");
+    setWave(false);
+    const unavailable = ["not-allowed", "service-not-allowed", "audio-capture", "network"].includes(event.error);
+    if(unavailable) {
+      state.voiceMode = false;
+      voiceModeBtn.classList.remove("active");
+      voiceModeBtn.textContent = "Voice mode: off";
+      document.getElementById("warningBox").innerHTML = `<div class="warning">Microphone error: ${event.error}. Ensure you are running this via a local server (http://localhost) and not a file:/// URI.</div>`;
+    }
+  };
+  
+  state.recognition.onend = () => {
+    state.listening = false;
+    micBtn.classList.remove("listening");
+    if(state.voiceMode && !state.botSpeaking && state.callActive) {
+      startListening();
+    }
+  };
+}
+
+function startListening(){
+  if(!state.recognition || state.listening || !state.callActive || state.botSpeaking) return;
+  try {
+    state.recognition.start();
+    state.listening = true;
+    micBtn.classList.add("listening");
+    setWave(true);
+  } catch(e) {
+  }
+}
+
+async function endCall(){
+  clearInterval(state.timerHandle);
+  window.speechSynthesis.cancel();
+  if(state.recognition && state.listening) state.recognition.stop();
+  state.callActive = false;
+  state.voiceMode = false;
+  voiceModeBtn.classList.remove("active");
+  voiceModeBtn.textContent = "Voice mode: off";
+  startBtn.disabled = false;
+
+  showScoringModal(true);
+  const transcriptText = state.messages.map(m =>
+    (m.role === "user" ? "REP: " : "PROSPECT: ") + m.content
+  ).join("\n");
+
+  const scoringPrompt = `You are an expert B2B sales coach reviewing a practice call transcript. The trainee
+played the sales rep; the other side was an AI-played prospect configured as: ${state.config.name},
+${state.config.role} at a ${state.config.size} company (${state.config.industry}), personality:
+${state.config.personality}, primary objection style: ${state.config.objection}, difficulty: ${state.config.difficulty}.
+
+Respond with ONLY valid JSON, no markdown fences, no preamble, matching exactly this shape:
+{
+  "rapport": <0-10 integer>,
+  "discovery": <0-10 integer>,
+  "objection_handling": <0-10 integer>,
+  "closing": <0-10 integer>,
+  "overall": <0-10 integer>,
+  "strengths": ["...", "..."],
+  "improvements": ["...", "..."],
+  "key_moments": [{"quote": "short quote from the rep", "feedback": "one sentence of coaching"}]
+}
+Keep arrays to 2-4 items each. Be specific and reference what the rep actually said.`;
+
+  const raw = await callClaude(scoringPrompt, [
+    { role: "user", content: "Here is the transcript:\n\n" + transcriptText }
+  ]);
+
+  let parsed;
+  try{
+    const cleaned = raw.replace(/```json|```/g, "").trim();
+    parsed = JSON.parse(cleaned);
+  } catch(e){
+    parsed = null;
+  }
+  renderScorecard(parsed, raw);
+}
+
+function showScoringModal(loading){
+  const root = document.getElementById("modalRoot");
+  root.innerHTML = `
+    <div class="overlay">
+      <div class="modal">
+        <h2>Call scorecard</h2>
+        <div class="sub loading-line">Analyzing transcript…</div>
+      </div>
+    </div>`;
+}
+
+function renderScorecard(data, raw){
+  const root = document.getElementById("modalRoot");
+  if(!data){
+    root.innerHTML = `
+      <div class="overlay">
+        <div class="modal">
+          <h2>Call scorecard</h2>
+          <p class="sub">Couldn't parse a structured score, here's the raw feedback:</p>
+          <p style="font-size:13px;line-height:1.6;">${escapeHtml(raw)}</p>
+          <button class="close-modal" onclick="document.getElementById('modalRoot').innerHTML=''">Close</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const moments = (data.key_moments||[]).map(m => `
+    <div class="moment"><span class="q">"${escapeHtml(m.quote)}"</span>${escapeHtml(m.feedback)}</div>
+  `).join("");
+
+  root.innerHTML = `
+    <div class="overlay">
+      <div class="modal">
+        <h2>Call scorecard</h2>
+        <div class="sub">vs. ${state.config.name} · ${state.config.difficulty} difficulty · ${state.config.objection} objections</div>
+
+        <div class="overall">
+          <div class="num">${data.overall}/10</div>
+          <div>Overall performance</div>
+        </div>
+
+        <div class="score-grid">
+          <div class="score-card"><div class="num">${data.rapport}</div><div class="lbl">Rapport</div></div>
+          <div class="score-card"><div class="num">${data.discovery}</div><div class="lbl">Discovery</div></div>
+          <div class="score-card"><div class="num">${data.objection_handling}</div><div class="lbl">Objections</div></div>
+          <div class="score-card"><div class="num">${data.closing}</div><div class="lbl">Closing</div></div>
+        </div>
+
+        <h4>Strengths</h4>
+        <ul>${(data.strengths||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ul>
+
+        <h4>Areas to improve</h4>
+        <ul>${(data.improvements||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ul>
+
+        <h4>Key moments</h4>
+        ${moments || "<p style='font-size:13px;color:var(--muted)'>No specific moments flagged.</p>"}
+
+        <button class="close-modal" onclick="document.getElementById('modalRoot').innerHTML=''">Close</button>
+      </div>
+    </div>`;
+}
+
+window.speechSynthesis.onvoiceschanged = () => { state.voices = window.speechSynthesis.getVoices(); };
+</script>
+</body>
+</html>
